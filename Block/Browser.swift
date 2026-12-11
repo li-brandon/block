@@ -6,15 +6,20 @@ struct Browser: Identifiable {
 
         // Safari and Chromium share AppleScript tab syntax today; a browser that differs (Arc, maybe) gets its own case here.
         func readScript(_ id: String) -> String {
-            "with timeout of 2 seconds\ntell application id \"\(id)\" to get {id of every window, URL of every tab of every window}\nend timeout"
+            guarded(id, "get {id of every window, URL of every tab of every window}")
         }
 
         // Only redirects if the tab still shows the sampled URL, so a tab closed or reordered since the read is left alone.
         func setScript(_ id: String, window: Int, tab: Int, from current: String, to url: String) -> String {
-            "with timeout of 2 seconds\ntell application id \"\(id)\" to tell tab \(tab) of window id \(window) to if URL is \(quoted(current)) then set URL to \(quoted(url))\nend timeout"
+            guarded(id, "tell tab \(tab) of window id \(window) to if URL is \(Self.quoted(current)) then set URL to \(Self.quoted(url))")
         }
 
-        private func quoted(_ s: String) -> String {
+        // `tell` launches an app that isn't running, so check first: the user may have quit the browser since the tick began.
+        private func guarded(_ id: String, _ command: String) -> String {
+            "if application id \"\(id)\" is running then\nwith timeout of 2 seconds\ntell application id \"\(id)\" to \(command)\nend timeout\nend if"
+        }
+
+        static func quoted(_ s: String) -> String {
             "\"" + s.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
         }
     }
@@ -48,6 +53,6 @@ struct Browser: Identifiable {
     }
 }
 
-enum Access {
+nonisolated enum Access {
     case unknown, granted, denied
 }

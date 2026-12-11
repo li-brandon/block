@@ -64,7 +64,8 @@ final class Blocker {
                 else { continue }
                 page.queryItems = [URLQueryItem(name: "site", value: site)]
                 guard let target = page.url?.absoluteString else { continue }
-                _ = run(family.setScript(id, window: windowID, tab: t, from: url, to: target))
+                // Stop at the first failure so a hung browser can't keep redirecting after blocking is turned off.
+                guard run(family.setScript(id, window: windowID, tab: t, from: url, to: target)).1 == .granted else { return access }
             }
         }
         return access

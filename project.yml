@@ -42,6 +42,7 @@ targets:
     sources:
       - BlockTests
       - Block/Matcher.swift
+      - Block/Browser.swift
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES

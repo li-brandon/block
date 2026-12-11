@@ -17,3 +17,5 @@ open build/Build/Products/Debug/Block.app
 ## Permissions
 
 The first time Block reads a browser's tabs, macOS asks whether Block may control that browser. If you decline, the browser's icon shows an orange dot. Click the dot to open System Settings, Privacy & Security, Automation, and allow it there.
+
+Builds are signed ad hoc, so macOS ties the permission to each build. After a rebuild it asks again, or shows the dot. To clear old entries, run `tccutil reset AppleEvents dev.block.Block`.
