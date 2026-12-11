@@ -1,17 +1,17 @@
 import AppKit
 
 struct Browser: Identifiable {
-    enum Family {
+    nonisolated enum Family {
         case safari, chromium
 
         // Safari and Chromium share AppleScript tab syntax today; a browser that differs (Arc, maybe) gets its own case here.
         func readScript(_ id: String) -> String {
-            "tell application id \"\(id)\" to get {id of every window, URL of every tab of every window}"
+            "with timeout of 2 seconds\ntell application id \"\(id)\" to get {id of every window, URL of every tab of every window}\nend timeout"
         }
 
         func setScript(_ id: String, window: Int, tab: Int, url: String) -> String {
             let escaped = url.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
-            return "tell application id \"\(id)\" to set URL of tab \(tab) of window id \(window) to \"\(escaped)\""
+            return "with timeout of 2 seconds\ntell application id \"\(id)\" to set URL of tab \(tab) of window id \(window) to \"\(escaped)\"\nend timeout"
         }
     }
 
