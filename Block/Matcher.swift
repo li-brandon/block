@@ -15,8 +15,15 @@ nonisolated enum Matcher {
     }
 
     static func isBlocked(url: String, sites: [String]) -> Bool {
-        guard var host = URL(string: url)?.host()?.lowercased() else { return false }
+        guard var host = URL(string: url)?.host(percentEncoded: false).flatMap(ascii) else { return false }
         while host.hasSuffix(".") { host.removeLast() }
-        return sites.contains { host == $0 || host.hasSuffix("." + $0) }
+        return sites.compactMap(ascii).contains { host == $0 || host.hasSuffix("." + $0) }
+    }
+
+    // Browsers report international hosts as Punycode or percent-encoded, so both sides compare in ASCII form.
+    private static func ascii(_ host: String) -> String? {
+        var c = URLComponents()
+        c.host = host
+        return c.encodedHost?.lowercased()
     }
 }

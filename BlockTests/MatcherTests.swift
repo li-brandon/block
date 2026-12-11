@@ -40,6 +40,12 @@ struct MatcherTests {
         #expect(!Matcher.isBlocked(url: url, sites: ["youtube.com"]))
     }
 
+    @Test(arguments: ["https://bücher.de/", "https://xn--bcher-kva.de/", "https://b%C3%BCcher.de/x", "https://shop.BÜCHER.de"])
+    func blocksInternationalDomains(url: String) {
+        #expect(Matcher.isBlocked(url: url, sites: [Matcher.normalize("Bücher.de")!]))
+        #expect(Matcher.isBlocked(url: url, sites: ["xn--bcher-kva.de"]))
+    }
+
     @Test func emptyListBlocksNothing() {
         #expect(!Matcher.isBlocked(url: "https://youtube.com", sites: []))
     }
