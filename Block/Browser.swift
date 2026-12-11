@@ -6,12 +6,12 @@ struct Browser: Identifiable {
 
         // Safari and Chromium share AppleScript tab syntax today; a browser that differs (Arc, maybe) gets its own case here.
         func readScript(_ id: String) -> String {
-            "tell application id \"\(id)\" to get URL of every tab of every window"
+            "tell application id \"\(id)\" to get {id of every window, URL of every tab of every window}"
         }
 
         func setScript(_ id: String, window: Int, tab: Int, url: String) -> String {
             let escaped = url.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
-            return "tell application id \"\(id)\" to set URL of tab \(tab) of window \(window) to \"\(escaped)\""
+            return "tell application id \"\(id)\" to set URL of tab \(tab) of window id \(window) to \"\(escaped)\""
         }
     }
 

@@ -31,6 +31,10 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.block.Block
         ENABLE_HARDENED_RUNTIME: YES
+        # Xcode drops the runtime flag when ad-hoc signing, so ask codesign for it directly.
+        OTHER_CODE_SIGN_FLAGS: --options=runtime
+        # Keeps all app code in the main binary, so library validation has no ad-hoc dylib to reject.
+        ENABLE_DEBUG_DYLIB: NO
         SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
   BlockTests:
     type: bundle.unit-test
