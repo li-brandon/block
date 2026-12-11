@@ -15,9 +15,11 @@ final class Store {
         isOn = defaults.bool(forKey: "isOn")
     }
 
-    func add(_ input: String) {
-        guard let site = Matcher.normalize(input), !sites.contains(site) else { return }
-        sites.append(site)
+    /// Returns false when the input isn't a site, so the field can keep it for editing.
+    func add(_ input: String) -> Bool {
+        guard let site = Matcher.normalize(input) else { return false }
+        if !sites.contains(site) { sites.append(site) }
+        return true
     }
 
     func remove(_ site: String) {

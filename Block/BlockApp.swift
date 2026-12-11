@@ -13,7 +13,7 @@ struct BlockApp: App {
 
     var body: some Scene {
         MenuBarExtra("Block", systemImage: store.isOn ? "shield.fill" : "shield") {
-            Text("Block")
+            MenuView(store: store)
         }
         .menuBarExtraStyle(.window)
     }
