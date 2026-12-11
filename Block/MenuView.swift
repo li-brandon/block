@@ -5,6 +5,14 @@ struct MenuView: View {
     @State private var draft = ""
     private let browsers = Browser.installed
 
+    private var siteRows: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(store.sites, id: \.self) { site in
+                SiteRow(site: site) { store.remove(site) }
+            }
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
@@ -23,8 +31,11 @@ struct MenuView: View {
                     .onSubmit {
                         if store.add(draft) { draft = "" }
                     }
-                ForEach(store.sites, id: \.self) { site in
-                    SiteRow(site: site) { store.remove(site) }
+                // shortcut: a fixed 6-row cap; switch to a measured height if row sizes start to vary.
+                if store.sites.count > 6 {
+                    ScrollView { siteRows }.frame(height: 180)
+                } else {
+                    siteRows
                 }
             }
             .animation(.snappy, value: store.sites)

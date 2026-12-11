@@ -9,9 +9,13 @@ struct Browser: Identifiable {
             "with timeout of 2 seconds\ntell application id \"\(id)\" to get {id of every window, URL of every tab of every window}\nend timeout"
         }
 
-        func setScript(_ id: String, window: Int, tab: Int, url: String) -> String {
-            let escaped = url.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
-            return "with timeout of 2 seconds\ntell application id \"\(id)\" to set URL of tab \(tab) of window id \(window) to \"\(escaped)\"\nend timeout"
+        // Only redirects if the tab still shows the sampled URL, so a tab closed or reordered since the read is left alone.
+        func setScript(_ id: String, window: Int, tab: Int, from current: String, to url: String) -> String {
+            "with timeout of 2 seconds\ntell application id \"\(id)\" to tell tab \(tab) of window id \(window) to if URL is \(quoted(current)) then set URL to \(quoted(url))\nend timeout"
+        }
+
+        private func quoted(_ s: String) -> String {
+            "\"" + s.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
         }
     }
 

@@ -64,7 +64,7 @@ final class Blocker {
                 else { continue }
                 page.queryItems = [URLQueryItem(name: "site", value: site)]
                 guard let target = page.url?.absoluteString else { continue }
-                _ = run(family.setScript(id, window: windowID, tab: t, url: target))
+                _ = run(family.setScript(id, window: windowID, tab: t, from: url, to: target))
             }
         }
         return access
