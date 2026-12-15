@@ -7,7 +7,9 @@ Once a second, while blocking is on, Block reads the tab URLs of each picked bro
 ## Install
 
 ```sh
-brew install --cask li-brandon/tap/block
+brew tap li-brandon/tap
+brew trust --cask li-brandon/tap/block
+brew install --cask block
 ```
 
 Or download the .dmg from the [latest release](https://github.com/li-brandon/block/releases/latest), open it and drag Block into Applications.
