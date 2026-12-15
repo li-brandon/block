@@ -15,35 +15,53 @@ struct BlockApp: App {
         MenuBarExtra {
             MenuView(store: store)
         } label: {
-            Image(nsImage: Self.statusLight(on: store.isOn))
+            Image(nsImage: Self.shutter(on: store.isOn))
                 .accessibilityLabel(store.isOn ? "Block, on" : "Block, off")
         }
         .menuBarExtraStyle(.window)
     }
 
     // Not a template image, so the menu bar keeps its color; drawn on demand so it's sharp at every display scale.
-    // On is a solid dot and off is a ring, so the state reads without relying on red vs green.
-    private static func statusLight(on: Bool) -> NSImage {
+    // A closed iris (on) vs an open one (off) reads the state without relying on red vs green.
+    private static func shutter(on: Bool) -> NSImage {
         let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { rect in
-            let disc = rect.insetBy(dx: 1, dy: 1)
-            guard on else {
-                let ring = NSBezierPath(ovalIn: disc.insetBy(dx: 1, dy: 1))
-                ring.lineWidth = 2
-                NSColor.systemRed.setStroke()
-                ring.stroke()
-                return true
+            let base: NSColor = on ? .systemGreen : .systemRed
+            let center = NSPoint(x: rect.midX, y: rect.midY)
+            let radius: CGFloat = 8
+            let opening: CGFloat = on ? 1.6 : 4.2
+            let blades = 6
+            let corners = (0..<blades).map { i -> NSPoint in
+                let angle = CGFloat(i) * 2 * .pi / CGFloat(blades) + .pi / 2
+                return NSPoint(x: center.x + opening * cos(angle), y: center.y + opening * sin(angle))
             }
-            let base = NSColor.systemGreen
-            let circle = NSBezierPath(ovalIn: disc)
+            let disc = NSRect(x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius)
+
+            let body = NSBezierPath(ovalIn: disc)
+            let hole = NSBezierPath()
+            hole.move(to: corners[0])
+            corners.dropFirst().forEach { hole.line(to: $0) }
+            hole.close()
+            body.append(hole)
+            body.windingRule = .evenOdd
             NSGradient(
                 starting: base.blended(withFraction: 0.3, of: .white) ?? base,
                 ending: base.blended(withFraction: 0.15, of: .black) ?? base
-            )?.draw(in: circle, angle: -90)
-            (base.blended(withFraction: 0.5, of: .black) ?? base).withAlphaComponent(0.55).setStroke()
-            circle.lineWidth = 0.75
-            circle.stroke()
-            NSColor.white.withAlphaComponent(0.4).setFill()
-            NSBezierPath(ovalIn: NSRect(x: disc.midX - 3.5, y: disc.maxY - 5, width: 7, height: 3.5)).fill()
+            )?.draw(in: body, angle: -90)
+
+            // Blade seams: each edge of the opening runs on past its corner to the rim.
+            NSGraphicsContext.saveGraphicsState()
+            NSBezierPath(ovalIn: disc).addClip()
+            let seams = NSBezierPath()
+            for i in 0..<blades {
+                let a = corners[i], b = corners[(i + 1) % blades]
+                let length = hypot(b.x - a.x, b.y - a.y)
+                seams.move(to: a)
+                seams.line(to: NSPoint(x: a.x + (b.x - a.x) / length * 2 * radius, y: a.y + (b.y - a.y) / length * 2 * radius))
+            }
+            seams.lineWidth = 0.9
+            (base.blended(withFraction: 0.55, of: .black) ?? base).setStroke()
+            seams.stroke()
+            NSGraphicsContext.restoreGraphicsState()
             return true
         }
         image.isTemplate = false
