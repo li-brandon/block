@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="A macOS menu bar app that blocks the sites you list, only in the browsers you pick.">
+  <title>Block</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%235ee07d'/%3E%3Cstop offset='100%25' stop-color='%231fa341'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' fill-rule='evenodd' d='M18 2a16 16 0 1 0 0 32 16 16 0 1 0 0-32Zm0 12.8 2.77 1.6v3.2L18 21.2l-2.77-1.6v-3.2Z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div class="hero-title-row">
+        <button type="button" class="shutter-btn" id="hero-shutter-btn" aria-label="Toggle Block" title="Toggle Block">
+          <span id="demo-shutter" aria-hidden="true"></span>
+        </button>
+        <h1>Block</h1>
+      </div>
+      <p class="lead">
+        A macOS menu bar app that blocks the sites you list, only in the browsers you pick.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://github.com/li-brandon/block/releases/latest" target="_blank" rel="noopener noreferrer">
+          Download .dmg
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/li-brandon/block" target="_blank" rel="noopener noreferrer">
+          GitHub
+        </a>
+      </div>
+    </header>
+
+    <section class="demo" aria-label="Interactive demo">
+      <div class="demo-frame">
+        <aside class="popover" aria-label="Block popover">
+          <div class="popover-header">
+            <span class="popover-title">Block</span>
+            <label class="mac-switch">
+              <input type="checkbox" id="demo-toggle" checked aria-label="Blocking">
+              <span class="mac-switch-track">
+                <span class="mac-switch-thumb"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="popover-section">
+            <span class="popover-label">Sites</span>
+            <form id="demo-site-form" novalidate>
+              <input
+                type="text"
+                id="demo-site-input"
+                class="site-input"
+                placeholder="Add a site…"
+                autocomplete="off"
+                spellcheck="false"
+                aria-label="Add a site"
+              >
+            </form>
+            <ul class="site-list" id="demo-site-list" aria-label="Blocked sites"></ul>
+          </div>
+
+          <div class="popover-section">
+            <span class="popover-label">Browsers</span>
+            <div class="popover-browsers" id="demo-browser-toggles" role="group" aria-label="Browsers"></div>
+          </div>
+
+          <div class="popover-footer">
+            <span class="popover-quit" aria-hidden="true">Quit</span>
+          </div>
+        </aside>
+
+        <div class="preview" aria-label="Browser preview">
+          <div class="preview-bar">
+            <div class="segmented" role="tablist" aria-label="Browser">
+              <button type="button" class="seg-btn is-active" role="tab" aria-selected="true" data-preview-browser="safari">Safari</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-preview-browser="chrome">Chrome</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-preview-browser="arc">Arc</button>
+            </div>
+            <div class="preview-tabs" role="tablist" aria-label="Tabs">
+              <button type="button" class="tab is-active" role="tab" aria-selected="true" data-tab-url="https://www.youtube.com/watch?v=dQw4w9WgXcQ">youtube.com</button>
+              <button type="button" class="tab" role="tab" aria-selected="false" data-tab-url="https://x.com/home">x.com</button>
+              <button type="button" class="tab" role="tab" aria-selected="false" data-tab-url="https://developer.apple.com">apple.com</button>
+            </div>
+          </div>
+
+          <div class="preview-body">
+            <div class="preview-content" id="preview-content">
+              <h2 id="preview-heading">youtube.com is blocked</h2>
+              <p id="preview-sub">Turn Block off from the menu bar to visit it.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="prose">
+      <h2>Install</h2>
+      <div class="code-box">
+        <pre><code>brew tap li-brandon/tap
+brew trust --cask li-brandon/tap/block
+brew install --cask block</code></pre>
+        <button type="button" class="copy-btn" data-copy="brew tap li-brandon/tap&#10;brew trust --cask li-brandon/tap/block&#10;brew install --cask block" aria-label="Copy Homebrew commands">
+          <span class="copy-label">Copy</span>
+        </button>
+      </div>
+      <p>
+        Or grab the universal <code>.dmg</code> from the <a href="https://github.com/li-brandon/block/releases/latest" target="_blank" rel="noopener noreferrer">latest release</a> and drag Block into Applications. Because it is signed ad hoc, allow the first launch in <em>System Settings &rarr; Privacy &amp; Security</em> or run <code>xattr -dr com.apple.quarantine /Applications/Block.app</code>.
+      </p>
+    </section>
+
+    <section class="prose">
+      <h2>How it works</h2>
+      <p>
+        Once a second while blocking is on, Block checks the open tabs of each picked browser that is running and sends blocked tabs to a local page. No extensions, no VPN, and no <code>/etc/hosts</code> edits. Paste any full URL and it normalizes to the bare domain, matching subdomains automatically.
+      </p>
+      <p>
+        Works with Safari, Chrome, Brave, Edge, Vivaldi, Opera, and Arc. Firefox doesn&rsquo;t expose scriptable tab access on macOS, so it isn&rsquo;t supported. If you decline macOS Automation permission for a browser, an orange dot appears on its icon—click it to open Automation settings.
+      </p>
+    </section>
+
+    <footer class="footer">
+      <span>macOS 14+ &middot; Apple Silicon &amp; Intel</span>
+      <a href="https://github.com/li-brandon/block" target="_blank" rel="noopener noreferrer">li-brandon/block</a>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
